@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getLocalDateParts, pickDailySlot, shouldRunNow } from '../src/gate.js'
+import { loadConfig } from '../src/config.js'
 
 test('pickDailySlot is deterministic for same date and seed and stays within window', () => {
   const a = pickDailySlot('2026-12-25', 'seed-1', 9, 20)
@@ -96,4 +97,10 @@ test('shouldRunNow returns waitDelayMs inside the slot tick for random minute ti
   const decision = shouldRunNow(slotStartUtc, { lastPostedDate: null, recentSlotHours: [] }, config)
   assert.equal(decision.run, true)
   assert.ok(decision.waitDelayMs >= 0 && decision.waitDelayMs <= 20 * 60_000)
+})
+
+test('loadConfig sets forcePost automatically when redditOnly is enabled', () => {
+  const cfg = loadConfig({ REDDIT_ONLY: 'true', FORCE_POST: 'false' }, [])
+  assert.equal(cfg.redditOnly, true)
+  assert.equal(cfg.forcePost, true)
 })
