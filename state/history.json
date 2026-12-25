@@ -2,10 +2,12 @@
   "lastPostedDate": "2026-12-25",
   "lastTokenWarningDate": null,
   "recentSlotHours": [
-    9
+    9,
+    15
   ],
   "postedUrls": [
-    "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident"
+    "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+    "https://stylus.dev/"
   ],
   "posts": [
     {
@@ -16,6 +18,16 @@
       "hookStyle": "playful-reaction",
       "provider": "gemini",
       "score": 8,
+      "engagement": null
+    },
+    {
+      "date": "2026-12-25",
+      "url": "https://stylus.dev/",
+      "title": "Show HN: Stylus – agentic vector graphics editor",
+      "category": "agents",
+      "hookStyle": "sharp-observation",
+      "provider": "gemini",
+      "score": 6,
       "engagement": null
     }
   ]

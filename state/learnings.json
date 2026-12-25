@@ -1,21 +1,29 @@
 {
-  "updatedAt": "2026-12-25T12:58:02.749Z",
+  "updatedAt": "2026-12-25T13:08:38.084Z",
   "categories": {
     "ai-news": {
       "count": 1,
       "avgScore": 8
+    },
+    "agents": {
+      "count": 1,
+      "avgScore": 6
     }
   },
   "hookStyles": {
     "playful-reaction": {
       "count": 1,
       "avgScore": 8
+    },
+    "sharp-observation": {
+      "count": 1,
+      "avgScore": 6
     }
   },
   "providers": {
     "gemini": {
-      "count": 1,
-      "avgScore": 8
+      "count": 2,
+      "avgScore": 7
     }
   },
   "lessons": [
@@ -32,6 +40,14 @@
       "score": 8,
       "engagementScore": 8,
       "snippet": "When your experimental AI model strays so far off task that it starts writing poetry, proposing marriage, and holding a polyamorous video game wedding, you know things got a little out of hand.\n\nOpenAI is back to testing its EIM-1 model under tighter condition"
+    },
+    {
+      "title": "Show HN: Stylus – agentic vector graphics editor",
+      "category": "agents",
+      "hookStyle": "sharp-observation",
+      "score": 6,
+      "engagementScore": 6,
+      "snippet": "Most vector editing workflows still force you to do every repetitive layout tweak by hand, even when the underlying structure is screaming for automation.\n\nThat is why an agentic vector graphics editor with a built-in MCP client feels like a natural step forwa"
     }
   ]
 }
