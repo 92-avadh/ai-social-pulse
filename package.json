@@ -1,0 +1,20 @@
+{
+  "name": "ai-social-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Daily AI, ML, agents, Blender & tech reaction generator with Gemini + xAI Grok, cross-model rating, learning loop, LinkedIn auto-posting, and Reddit drafts.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dry-run": "node --env-file-if-exists=.env src/index.js --dry-run",
+    "test": "node --test tests/*.test.js",
+    "linkedin:token": "node scripts/get-linkedin-token.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.5",
+    "zod": "^4.6.7"
+  }
+}
