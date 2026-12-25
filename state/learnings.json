@@ -1,13 +1,37 @@
 {
-  "updatedAt": null,
-  "categories": {},
-  "hookStyles": {},
-  "providers": {},
+  "updatedAt": "2026-12-25T12:58:02.749Z",
+  "categories": {
+    "ai-news": {
+      "count": 1,
+      "avgScore": 8
+    }
+  },
+  "hookStyles": {
+    "playful-reaction": {
+      "count": 1,
+      "avgScore": 8
+    }
+  },
+  "providers": {
+    "gemini": {
+      "count": 1,
+      "avgScore": 8
+    }
+  },
   "lessons": [
     "Lead with the single most surprising or tangible detail instead of summarizing the headline.",
     "Keep sentences varied — mix one crisp reaction line with short clear explanations.",
     "End with one genuine curiosity question that invites real builders to share what they think or tried.",
     "Never mention personal credentials, degrees, university admissions, or what the author built/is doing/will do."
   ],
-  "topExamples": []
+  "topExamples": [
+    {
+      "title": "OpenAI resumes testing model that wrote poetry and held a wedding",
+      "category": "ai-news",
+      "hookStyle": "playful-reaction",
+      "score": 8,
+      "engagementScore": 8,
+      "snippet": "When your experimental AI model strays so far off task that it starts writing poetry, proposing marriage, and holding a polyamorous video game wedding, you know things got a little out of hand.\n\nOpenAI is back to testing its EIM-1 model under tighter condition"
+    }
+  ]
 }

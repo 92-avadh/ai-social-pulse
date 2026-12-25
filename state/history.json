@@ -1,7 +1,22 @@
 {
-  "lastPostedDate": null,
+  "lastPostedDate": "2026-12-25",
   "lastTokenWarningDate": null,
-  "recentSlotHours": [],
-  "postedUrls": [],
-  "posts": []
+  "recentSlotHours": [
+    9
+  ],
+  "postedUrls": [
+    "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident"
+  ],
+  "posts": [
+    {
+      "date": "2026-12-25",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+      "title": "OpenAI resumes testing model that wrote poetry and held a wedding",
+      "category": "ai-news",
+      "hookStyle": "playful-reaction",
+      "provider": "gemini",
+      "score": 8,
+      "engagement": null
+    }
+  ]
 }
