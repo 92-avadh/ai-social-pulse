@@ -14,7 +14,6 @@ function parseNumber(value, fallback, min = -Infinity, max = Infinity) {
 export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
   const cliDryRun = argv.includes('--dry-run')
   const cliForce = argv.includes('--force')
-  const redditOnly = argv.includes('--reddit-only') || parseBool(env.REDDIT_ONLY, false)
 
   return {
     geminiApiKey: (env.GEMINI_API_KEY || '').trim(),
@@ -25,8 +24,6 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
     linkedinPersonUrn: (env.LINKEDIN_PERSON_URN || '').trim(),
     linkedinTokenExpiresAt: (env.LINKEDIN_TOKEN_EXPIRES_AT || '').trim(),
     linkedinApiVersion: (env.LINKEDIN_API_VERSION || defaultLinkedInApiVersion()).trim(),
-    googleDocsWebhookUrl: (env.GOOGLE_DOCS_WEBHOOK_URL || '').trim(),
-    googleDocsWebhookSecret: (env.GOOGLE_DOCS_WEBHOOK_SECRET || '').trim(),
     githubToken: (env.GITHUB_TOKEN || '').trim(),
     githubRepo: (env.GITHUB_REPOSITORY || '').trim(),
     timezone: (env.TIMEZONE || 'Asia/Kolkata').trim(),
@@ -37,7 +34,6 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
     minStoryScore: parseNumber(env.MIN_STORY_SCORE, 5.5, 0, 10),
     minDraftScore: parseNumber(env.MIN_DRAFT_SCORE, 7.5, 0, 10),
     dryRun: cliDryRun || parseBool(env.DRY_RUN, false),
-    redditOnly,
-    forcePost: cliForce || parseBool(env.FORCE_POST, false) || redditOnly,
+    forcePost: cliForce || parseBool(env.FORCE_POST, false),
   }
 }

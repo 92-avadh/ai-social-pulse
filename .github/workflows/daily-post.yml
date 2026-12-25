@@ -2,7 +2,7 @@ name: Daily AI Social Pulse
 
 on:
   schedule:
-    # Runs hourly across 09:00-20:59 IST (03:30-14:30 UTC).
+    # Runs hourly across 09:00-20:59 IST (03:30-15:30 UTC).
     # gate.js picks a non-repetitive random hour + random minute jitter each day,
     # skipping all extra ticks with 0 AI API calls.
     - cron: '30 3-15 * * *'
@@ -14,10 +14,6 @@ on:
         default: true
       force_post:
         description: 'Ignore random daily time gate and already-posted check'
-        type: boolean
-        default: false
-      reddit_only:
-        description: 'Test Reddit draft (Google Docs + GitHub Issue) only — do NOT post to LinkedIn'
         type: boolean
         default: false
 
@@ -57,8 +53,6 @@ jobs:
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
           LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
           LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '' }}
-          GOOGLE_DOCS_WEBHOOK_URL: ${{ secrets.GOOGLE_DOCS_WEBHOOK_URL }}
-          GOOGLE_DOCS_WEBHOOK_SECRET: ${{ secrets.GOOGLE_DOCS_WEBHOOK_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           TIMEZONE: 'Asia/Kolkata'
@@ -66,7 +60,6 @@ jobs:
           WINDOW_END_HOUR: '20'
           SCHEDULE_SALT: ${{ secrets.SCHEDULE_SALT }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
-          REDDIT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.reddit_only || false }}
           FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.force_post || false }}
         run: npm start
 

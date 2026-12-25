@@ -38,9 +38,6 @@ export const DraftSchema = z
     category: z.string().min(1).max(40),
     hookStyle: z.string().min(1).max(40),
     linkedinPost: z.string().min(120).max(2400),
-    redditTitle: z.string().min(15).max(220),
-    redditBody: z.string().min(100).max(3000),
-    suggestedSubreddit: z.string().regex(/^r\/[A-Za-z0-9_]+$/),
     whyExciting: z.string().min(5).max(300),
   })
   .strict()
@@ -98,7 +95,7 @@ function countEmojis(text) {
 export function checkDeterministicQuality(draft, validUrls = new Set()) {
   const reasons = []
   let penalty = 0
-  const combined = `${draft.linkedinPost}\n${draft.redditTitle}\n${draft.redditBody}`
+  const combined = draft.linkedinPost
 
   if (!validUrls.has(draft.sourceUrl)) {
     reasons.push(`Ungrounded source URL: ${draft.sourceUrl} was not in fetched candidates`)
@@ -296,7 +293,6 @@ HARD RULES:
 4. ZERO self-promo or biography: DO NOT mention what the author built, graduated from, studies, university admission, or future plans.
 5. NO AI slop clichés ("game-changer", "revolutionizing", "in today's fast-paced world", "let's dive in", "delve", "thrilled to announce").
 6. LinkedIn post: 110-220 words, short airy paragraphs, max 2 subtle hashtags (or 0), max 2 subtle emojis (or 0), include the source URL naturally on the last line or as context, end with 1 easy-to-answer curiosity question.
-7. Reddit draft: casual, grounded, zero hype, discussion-first title & body suited for the suggestedSubreddit (e.g. r/LocalLLaMA, r/AI_Agents, r/artificial, r/blender, r/MachineLearning, r/ChatGPT, r/ClaudeAI).
 
 ${learningContext}
 ${feedbackBlock}
@@ -310,9 +306,6 @@ Return STRICT JSON matching:
   "category": "agents | models | blender-3d | ml-opensource | ai-news | cybersecurity",
   "hookStyle": "sharp-observation | surprise-detail | myth-vs-reality | playful-reaction | question-first",
   "linkedinPost": "...",
-  "redditTitle": "...",
-  "redditBody": "...",
-  "suggestedSubreddit": "r/...",
   "whyExciting": "1 crisp sentence"
 }`
 }
@@ -365,10 +358,6 @@ Summary: ${candidate?.summary || 'n/a'}
 DRAFT TO RATE:
 LinkedIn:
 ${draft.linkedinPost}
-
-Reddit (${draft.suggestedSubreddit}):
-Title: ${draft.redditTitle}
-Body: ${draft.redditBody}
 
 ${learningContext ? `VOICE GUIDELINES:\n${learningContext.slice(0, 800)}\n` : ''}
 Score 0-10 strictly on:

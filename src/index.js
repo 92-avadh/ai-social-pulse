@@ -15,11 +15,7 @@ import {
 } from './learning.js'
 import { discoverTopicWithGemini, generateDraft, rateDraft } from './llm.js'
 import { checkTokenExpiry, postToLinkedIn } from './linkedin.js'
-import {
-  createGitHubIssue,
-  formatRedditDraftIssue,
-  appendRedditDraftToGoogleDoc,
-} from './github.js'
+import { createGitHubIssue } from './github.js'
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const HISTORY_PATH = path.join(ROOT_DIR, 'state', 'history.json')
@@ -31,24 +27,18 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function formatDraftMarkdown({ dateKey, draft, rating, provider, reviewer, linkedinStatus, gdocsStatus = 'skipped', postUrn }) {
-  return `# Daily AI & Tech Reaction — ${dateKey}
+function formatDraftMarkdown({ dateKey, draft, rating, provider, reviewer, linkedinStatus, postUrn }) {
+  return `# Daily AI & Tech LinkedIn Post — ${dateKey}
 
 - **Category:** ${draft.category}
 - **Hook Style:** ${draft.hookStyle}
 - **Source:** ${draft.sourceUrl}
 - **Drafted by:** ${provider} | **Rated by:** ${reviewer} (**${rating.totalScore}/10**)
 - **LinkedIn Status:** ${linkedinStatus}${postUrn ? ` (\`${postUrn}\`)` : ''}
-- **Google Docs Status:** ${gdocsStatus}
 - **Why Exciting:** ${draft.whyExciting}
 
 ## LinkedIn Post
 ${draft.linkedinPost}
-
-## Reddit Draft (${draft.suggestedSubreddit})
-**Title:** ${draft.redditTitle}
-
-${draft.redditBody}
 
 ## Quality Critique
 - **Scores:** hook=${rating.hook}, voice=${rating.humanVoice}, curiosity=${rating.curiosity}, grounding=${rating.grounding}, originality=${rating.originality}, zeroSelfPromo=${rating.zeroSelfPromo}
@@ -136,7 +126,6 @@ async function main() {
   }
 
   // Step 3: Draft (Gemini first -> xAI Grok fallback) + Rate (deterministic + cross-model)
-  let best = null
   const firstAttempt = await generateDraft({ candidates, learningContext, config })
   const firstCandidate = candidates.find((c) => c.url === firstAttempt.draft.sourceUrl) || candidates[0]
   const firstRating = await rateDraft({
@@ -146,7 +135,13 @@ async function main() {
     draftProvider: firstAttempt.provider,
     config,
   })
-  best = { ...firstAttempt, rating: firstRating.rating, reviewer: firstRating.reviewer, deterministic: firstRating.deterministic, candidate: firstCandidate }
+  let best = {
+    ...firstAttempt,
+    rating: firstRating.rating,
+    reviewer: firstRating.reviewer,
+    deterministic: firstRating.deterministic,
+    candidate: firstCandidate,
+  }
   console.log(
     `[draft#1] provider=${best.provider} reviewer=${best.reviewer} score=${best.rating.totalScore}/10 ok=${best.deterministic.ok}`,
   )
@@ -190,14 +185,10 @@ async function main() {
     }
   }
 
-  // Step 5: Publish to LinkedIn (unless DRY_RUN, REDDIT_ONLY, or deterministic safety check failed)
-  let linkedinStatus = config.dryRun
-    ? 'dry-run (not posted)'
-    : config.redditOnly
-      ? 'skipped (reddit-only test)'
-      : 'pending'
+  // Step 5: Publish to LinkedIn (unless DRY_RUN or deterministic safety check failed)
+  let linkedinStatus = 'dry-run (not posted)'
   let postUrn = null
-  if (!config.dryRun && !config.redditOnly) {
+  if (!config.dryRun) {
     if (!best.deterministic.ok) {
       linkedinStatus = `blocked by quality guard: ${best.deterministic.reasons.join('; ')}`
       console.warn(`[linkedin] ${linkedinStatus}`)
@@ -218,7 +209,7 @@ async function main() {
         if (err.code === 'TOKEN_EXPIRED') {
           await createGitHubIssue({
             title: `[Action Needed] LinkedIn post failed — token expired (${gate.dateKey})`,
-            body: `Today's LinkedIn auto-post failed with \`${err.code}\`. Your Reddit draft was still saved.\n\nRefresh your token with \`npm run linkedin:token\` and update GitHub Secrets.`,
+            body: `Today's LinkedIn auto-post failed with \`${err.code}\`.\n\nRefresh your token with \`npm run linkedin:token\` and update GitHub Secrets.`,
             labels: ['token-alert'],
             repo: config.githubRepo,
             token: config.githubToken,
@@ -228,58 +219,7 @@ async function main() {
     }
   }
 
-  // Step 6: Save Google Docs + GitHub Issue + markdown draft (with real statuses)
-  let gdocsStatus = config.dryRun ? 'dry-run (not sent)' : 'skipped'
-  if (!config.dryRun) {
-    const issue = formatRedditDraftIssue({
-      dateKey: gate.dateKey,
-      draft: best.draft,
-      rating: best.rating,
-      provider: best.provider,
-      reviewer: best.reviewer,
-      linkedinStatus,
-    })
-    const issueRes = await createGitHubIssue({
-      ...issue,
-      labels: ['reddit-draft'],
-      repo: config.githubRepo,
-      token: config.githubToken,
-    }).catch((err) => {
-      console.warn(`[github] Issue failed: ${err.message}`)
-      return { skipped: true }
-    })
-    if (issueRes.url) console.log(`[github] Reddit draft Issue: ${issueRes.url}`)
-
-    try {
-      const docRes = await appendRedditDraftToGoogleDoc({
-        webhookUrl: config.googleDocsWebhookUrl,
-        secret: config.googleDocsWebhookSecret,
-        payload: {
-          dateKey: gate.dateKey,
-          redditTitle: best.draft.redditTitle,
-          redditBody: best.draft.redditBody,
-          suggestedSubreddit: best.draft.suggestedSubreddit,
-          sourceUrl: best.draft.sourceUrl,
-          category: best.draft.category,
-          hookStyle: best.draft.hookStyle,
-          provider: best.provider,
-          reviewer: best.reviewer,
-          score: best.rating.totalScore,
-        },
-      })
-      if (docRes.skipped) {
-        gdocsStatus = 'skipped (GOOGLE_DOCS_WEBHOOK_URL not set)'
-        console.log(`[gdocs] ${gdocsStatus}`)
-      } else {
-        gdocsStatus = 'appended'
-        console.log('[gdocs] Appended Reddit draft to Google Doc')
-      }
-    } catch (err) {
-      gdocsStatus = `failed: ${err.message}`
-      console.error(`[gdocs] ${gdocsStatus}`)
-    }
-  }
-
+  // Step 6: Save markdown archive of the LinkedIn post + critique
   await fs.mkdir(DRAFTS_DIR, { recursive: true })
   const draftPath = path.join(DRAFTS_DIR, `${gate.dateKey}.md`)
   const markdown = formatDraftMarkdown({
@@ -289,14 +229,13 @@ async function main() {
     provider: best.provider,
     reviewer: best.reviewer,
     linkedinStatus,
-    gdocsStatus,
     postUrn,
   })
   await fs.writeFile(draftPath, markdown, 'utf8')
   console.log(`[drafts] Saved ${draftPath}`)
 
-  // Step 7: Update learning memory (only mark lastPostedDate on real full runs)
-  if (!config.dryRun && !config.redditOnly) {
+  // Step 7: Update learning memory on real non-dry runs
+  if (!config.dryRun) {
     const updated = recordPublishedPost(
       history,
       learnings,

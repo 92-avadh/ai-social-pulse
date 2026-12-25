@@ -1,6 +1,6 @@
 # Voice & Style Reference Examples
 
-These are **tone blueprints** (never copy wording or facts). Notice what makes them feel human and spark replies:
+These are **tone blueprints** (never copy wording or facts). Notice what makes them feel human and spark replies on LinkedIn:
 - Specific detail first, zero throat-clearing.
 - Natural excitement without shouting or buzzword soup.
 - Zero resume talk ("I built", "I'm studying", "as a grad", "my upcoming").
@@ -23,12 +23,3 @@ The interesting part of this release isn't "prompt to 3D scene." It's cutting do
 Creative tools feel way better when they stay out of the way instead of trying to press the button for you.
 
 Curious if any 3D folks here actually keep AI-generated assets in their final pipeline, or strictly use them for quick blockouts?
-
-## Example 3 — Casual model-release take (Reddit discussion tone)
-Title: Curious if smaller local models are quietly killing the need for giant APIs on everyday tasks
-
-Been reading through the numbers and user reports on this release, and the wild part to me isn't the benchmark chart — it's how usable it actually feels on consumer hardware for routine coding, sorting, and quick agent loops.
-
-Feels like we jumped from "toy demo" to "wait, I don't need to pay per token for this" faster than expected.
-
-For people running local models daily, what's the one task where you still immediately switch back to a frontier API?

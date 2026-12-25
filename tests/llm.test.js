@@ -24,10 +24,6 @@ const goodDraft = {
   hookStyle: 'sharp-observation',
   linkedinPost:
     'Most agent demos look magical until step 7 hits a messy API error.\n\nThis checkpoint update caught my eye because it cuts failed multi-step runs from 40% down to 18% in internal tests by forcing small verification stops instead of letting the bot freestyle forever.\n\nBoring reliability work is quietly deciding which agent tools people actually leave running.\n\nWhere are you seeing AI agents break most often right now?',
-  redditTitle: 'Checkpoints cutting multi-step agent failures from 40% to 18% actually makes sense',
-  redditBody:
-    'Read about the new verifiable checkpoint approach today. In their internal tests, stopping to check state cut multi-step tool failures noticeably compared to letting agents freestyle. Feels like reliability is the real bottleneck now. For anyone running agents daily, what failure mode still bites you most?',
-  suggestedSubreddit: 'r/AI_Agents',
   whyExciting: 'Tangible reliability win for real-world AI agents.',
 }
 
