@@ -36,6 +36,7 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
     minStoryScore: parseNumber(env.MIN_STORY_SCORE, 5.5, 0, 10),
     minDraftScore: parseNumber(env.MIN_DRAFT_SCORE, 7.5, 0, 10),
     dryRun: cliDryRun || parseBool(env.DRY_RUN, false),
+    redditOnly: argv.includes('--reddit-only') || parseBool(env.REDDIT_ONLY, false),
     forcePost: cliForce || parseBool(env.FORCE_POST, false),
   }
 }

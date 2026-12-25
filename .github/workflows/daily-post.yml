@@ -16,6 +16,10 @@ on:
         description: 'Ignore random daily time gate and already-posted check'
         type: boolean
         default: false
+      reddit_only:
+        description: 'Test Reddit draft (Google Docs + GitHub Issue) only — do NOT post to LinkedIn'
+        type: boolean
+        default: false
 
 concurrency:
   group: daily-ai-social-pulse
@@ -62,6 +66,7 @@ jobs:
           WINDOW_END_HOUR: '20'
           SCHEDULE_SALT: ${{ secrets.SCHEDULE_SALT }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          REDDIT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.reddit_only || false }}
           FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.force_post || false }}
         run: npm start
 

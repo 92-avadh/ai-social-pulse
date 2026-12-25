@@ -190,10 +190,14 @@ async function main() {
     }
   }
 
-  // Step 5: Publish to LinkedIn (unless DRY_RUN or deterministic safety check failed)
-  let linkedinStatus = 'dry-run (not posted)'
+  // Step 5: Publish to LinkedIn (unless DRY_RUN, REDDIT_ONLY, or deterministic safety check failed)
+  let linkedinStatus = config.dryRun
+    ? 'dry-run (not posted)'
+    : config.redditOnly
+      ? 'skipped (reddit-only test)'
+      : 'pending'
   let postUrn = null
-  if (!config.dryRun) {
+  if (!config.dryRun && !config.redditOnly) {
     if (!best.deterministic.ok) {
       linkedinStatus = `blocked by quality guard: ${best.deterministic.reasons.join('; ')}`
       console.warn(`[linkedin] ${linkedinStatus}`)
@@ -291,8 +295,8 @@ async function main() {
   await fs.writeFile(draftPath, markdown, 'utf8')
   console.log(`[drafts] Saved ${draftPath}`)
 
-  // Step 7: Update learning memory (only mark lastPostedDate on real non-dry runs)
-  if (!config.dryRun) {
+  // Step 7: Update learning memory (only mark lastPostedDate on real full runs)
+  if (!config.dryRun && !config.redditOnly) {
     const updated = recordPublishedPost(
       history,
       learnings,
