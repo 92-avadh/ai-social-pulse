@@ -1,3 +1,5 @@
+import { defaultLinkedInApiVersion } from './linkedin.js'
+
 function parseBool(value, fallback = false) {
   if (value === undefined || value === null || value === '') return fallback
   return ['1', 'true', 'yes', 'on'].includes(String(value).trim().toLowerCase())
@@ -21,7 +23,7 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
     linkedinAccessToken: (env.LINKEDIN_ACCESS_TOKEN || '').trim(),
     linkedinPersonUrn: (env.LINKEDIN_PERSON_URN || '').trim(),
     linkedinTokenExpiresAt: (env.LINKEDIN_TOKEN_EXPIRES_AT || '').trim(),
-    linkedinApiVersion: (env.LINKEDIN_API_VERSION || '202505').trim(),
+    linkedinApiVersion: (env.LINKEDIN_API_VERSION || defaultLinkedInApiVersion()).trim(),
     googleDocsWebhookUrl: (env.GOOGLE_DOCS_WEBHOOK_URL || '').trim(),
     googleDocsWebhookSecret: (env.GOOGLE_DOCS_WEBHOOK_SECRET || '').trim(),
     githubToken: (env.GITHUB_TOKEN || '').trim(),

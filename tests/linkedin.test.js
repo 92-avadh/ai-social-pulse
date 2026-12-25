@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkTokenExpiry, postToLinkedIn } from '../src/linkedin.js'
+import { checkTokenExpiry, postToLinkedIn, defaultLinkedInApiVersion } from '../src/linkedin.js'
 import { createGitHubIssue, formatRedditDraftIssue, appendRedditDraftToGoogleDoc } from '../src/github.js'
 
 test('checkTokenExpiry classifies token health accurately', () => {
@@ -120,4 +120,41 @@ test('formatRedditDraftIssue and appendRedditDraftToGoogleDoc work as expected',
     },
   })
   assert.equal(okDoc.ok, true)
+})
+
+test('defaultLinkedInApiVersion returns active previous month YYYYMM and handles January rollover', () => {
+  assert.equal(defaultLinkedInApiVersion(new Date('2026-12-25T00:00:00Z')), '202611')
+  assert.equal(defaultLinkedInApiVersion(new Date('2027-01-05T00:00:00Z')), '202612')
+})
+
+test('appendRedditDraftToGoogleDoc surfaces Apps Script ok:false and HTML login responses as errors', async () => {
+  await assert.rejects(
+    () =>
+      appendRedditDraftToGoogleDoc({
+        webhookUrl: 'https://script.google.com/macros/s/abc/exec',
+        secret: 'wrong',
+        payload: { title: 'Test' },
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+      }),
+    /Unauthorized/,
+  )
+
+  await assert.rejects(
+    () =>
+      appendRedditDraftToGoogleDoc({
+        webhookUrl: 'https://script.google.com/macros/s/abc/exec',
+        secret: 'sec',
+        payload: { title: 'Test' },
+        fetchImpl: async () =>
+          new Response('<html>Sign in to Google</html>', {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+          }),
+      }),
+    /non-JSON|Web App/i,
+  )
 })

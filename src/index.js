@@ -31,7 +31,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function formatDraftMarkdown({ dateKey, draft, rating, provider, reviewer, linkedinStatus, postUrn }) {
+function formatDraftMarkdown({ dateKey, draft, rating, provider, reviewer, linkedinStatus, gdocsStatus = 'skipped', postUrn }) {
   return `# Daily AI & Tech Reaction — ${dateKey}
 
 - **Category:** ${draft.category}
@@ -39,6 +39,7 @@ function formatDraftMarkdown({ dateKey, draft, rating, provider, reviewer, linke
 - **Source:** ${draft.sourceUrl}
 - **Drafted by:** ${provider} | **Rated by:** ${reviewer} (**${rating.totalScore}/10**)
 - **LinkedIn Status:** ${linkedinStatus}${postUrn ? ` (\`${postUrn}\`)` : ''}
+- **Google Docs Status:** ${gdocsStatus}
 - **Why Exciting:** ${draft.whyExciting}
 
 ## LinkedIn Post
@@ -223,21 +224,8 @@ async function main() {
     }
   }
 
-  // Step 6: Save markdown draft + GitHub Issue + optional Google Docs append
-  await fs.mkdir(DRAFTS_DIR, { recursive: true })
-  const draftPath = path.join(DRAFTS_DIR, `${gate.dateKey}.md`)
-  const markdown = formatDraftMarkdown({
-    dateKey: gate.dateKey,
-    draft: best.draft,
-    rating: best.rating,
-    provider: best.provider,
-    reviewer: best.reviewer,
-    linkedinStatus,
-    postUrn,
-  })
-  await fs.writeFile(draftPath, markdown, 'utf8')
-  console.log(`[drafts] Saved ${draftPath}`)
-
+  // Step 6: Save Google Docs + GitHub Issue + markdown draft (with real statuses)
+  let gdocsStatus = config.dryRun ? 'dry-run (not sent)' : 'skipped'
   if (!config.dryRun) {
     const issue = formatRedditDraftIssue({
       dateKey: gate.dateKey,
@@ -258,27 +246,50 @@ async function main() {
     })
     if (issueRes.url) console.log(`[github] Reddit draft Issue: ${issueRes.url}`)
 
-    const docRes = await appendRedditDraftToGoogleDoc({
-      webhookUrl: config.googleDocsWebhookUrl,
-      secret: config.googleDocsWebhookSecret,
-      payload: {
-        dateKey: gate.dateKey,
-        redditTitle: best.draft.redditTitle,
-        redditBody: best.draft.redditBody,
-        suggestedSubreddit: best.draft.suggestedSubreddit,
-        sourceUrl: best.draft.sourceUrl,
-        category: best.draft.category,
-        hookStyle: best.draft.hookStyle,
-        provider: best.provider,
-        reviewer: best.reviewer,
-        score: best.rating.totalScore,
-      },
-    }).catch((err) => {
-      console.warn(`[gdocs] Webhook append failed: ${err.message}`)
-      return { skipped: true }
-    })
-    if (docRes.ok) console.log(`[gdocs] Appended Reddit draft to Google Doc`)
+    try {
+      const docRes = await appendRedditDraftToGoogleDoc({
+        webhookUrl: config.googleDocsWebhookUrl,
+        secret: config.googleDocsWebhookSecret,
+        payload: {
+          dateKey: gate.dateKey,
+          redditTitle: best.draft.redditTitle,
+          redditBody: best.draft.redditBody,
+          suggestedSubreddit: best.draft.suggestedSubreddit,
+          sourceUrl: best.draft.sourceUrl,
+          category: best.draft.category,
+          hookStyle: best.draft.hookStyle,
+          provider: best.provider,
+          reviewer: best.reviewer,
+          score: best.rating.totalScore,
+        },
+      })
+      if (docRes.skipped) {
+        gdocsStatus = 'skipped (GOOGLE_DOCS_WEBHOOK_URL not set)'
+        console.log(`[gdocs] ${gdocsStatus}`)
+      } else {
+        gdocsStatus = 'appended'
+        console.log('[gdocs] Appended Reddit draft to Google Doc')
+      }
+    } catch (err) {
+      gdocsStatus = `failed: ${err.message}`
+      console.error(`[gdocs] ${gdocsStatus}`)
+    }
   }
+
+  await fs.mkdir(DRAFTS_DIR, { recursive: true })
+  const draftPath = path.join(DRAFTS_DIR, `${gate.dateKey}.md`)
+  const markdown = formatDraftMarkdown({
+    dateKey: gate.dateKey,
+    draft: best.draft,
+    rating: best.rating,
+    provider: best.provider,
+    reviewer: best.reviewer,
+    linkedinStatus,
+    gdocsStatus,
+    postUrn,
+  })
+  await fs.writeFile(draftPath, markdown, 'utf8')
+  console.log(`[drafts] Saved ${draftPath}`)
 
   // Step 7: Update learning memory (only mark lastPostedDate on real non-dry runs)
   if (!config.dryRun) {

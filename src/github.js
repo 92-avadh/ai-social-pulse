@@ -110,7 +110,18 @@ export async function appendRedditDraftToGoogleDoc({
       const text = await res.text().catch(() => '')
       throw new Error(`Google Docs webhook HTTP ${res.status}: ${text.slice(0, 200)}`)
     }
-    const data = await res.json().catch(() => ({ ok: true }))
+    const raw = await res.text()
+    let data
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      throw new Error(
+        `Google Docs webhook returned non-JSON response (check Web App "Who has access" is set to "Anyone"): ${raw.slice(0, 120)}`,
+      )
+    }
+    if (data?.ok === false) {
+      throw new Error(`Google Docs webhook rejected request: ${data.error || 'unknown error'}`)
+    }
     return { ok: true, ...data }
   } finally {
     clearTimeout(timer)

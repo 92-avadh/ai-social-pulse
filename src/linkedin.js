@@ -1,6 +1,15 @@
 const LINKEDIN_POSTS_URL = 'https://api.linkedin.com/rest/posts'
 const REQUEST_TIMEOUT_MS = 15_000
 
+export function defaultLinkedInApiVersion(now = new Date()) {
+  const year = now.getUTCFullYear()
+  const month = now.getUTCMonth() // 0-indexed: Dec (11) -> 11 = Nov (previous month)
+  if (month === 0) {
+    return `${year - 1}12`
+  }
+  return `${year}${String(month).padStart(2, '0')}`
+}
+
 export function checkTokenExpiry(expiresAtIso, now = new Date()) {
   if (!expiresAtIso || typeof expiresAtIso !== 'string') {
     return { status: 'unknown', daysLeft: null }
@@ -50,7 +59,7 @@ export async function postToLinkedIn({
   text,
   accessToken,
   personUrn,
-  apiVersion = '202505',
+  apiVersion = defaultLinkedInApiVersion(),
   fetchImpl = fetch,
 }) {
   if (!accessToken || !personUrn) {
