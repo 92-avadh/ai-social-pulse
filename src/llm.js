@@ -148,7 +148,7 @@ async function fetchWithTimeout(url, init, fetchImpl, timeoutMs = LLM_TIMEOUT_MS
 
 export async function callGemini(prompt, config, { useSearchGrounding = false, fetchImpl = fetch, temperature = 0.8 } = {}) {
   if (!config.geminiApiKey) throw new Error('GEMINI_API_KEY is not configured')
-  const model = config.geminiModel || 'gemini-2.5-flash'
+  const model = config.geminiModel || 'gemini-3.5-flash-lite'
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
 
   const body = {

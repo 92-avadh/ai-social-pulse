@@ -15,7 +15,7 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
 
   return {
     geminiApiKey: (env.GEMINI_API_KEY || '').trim(),
-    geminiModel: (env.GEMINI_MODEL || 'gemini-2.5-flash').trim(),
+    geminiModel: (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
     xaiApiKey: (env.XAI_API_KEY || '').trim(),
     xaiModel: (env.XAI_MODEL || 'grok-3-mini').trim(),
     linkedinAccessToken: (env.LINKEDIN_ACCESS_TOKEN || '').trim(),

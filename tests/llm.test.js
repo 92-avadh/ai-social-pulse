@@ -69,12 +69,12 @@ test('generateDraft calls Gemini native endpoint with x-goog-api-key header', as
   const out = await generateDraft({
     candidates: [sampleCandidate],
     learningContext: 'Avoid repetition.',
-    config: { geminiApiKey: 'AQ.test-key', geminiModel: 'gemini-2.5-flash', xaiApiKey: 'xai-test', xaiModel: 'grok-3-mini' },
+    config: { geminiApiKey: 'AQ.test-key', geminiModel: 'gemini-3.5-flash-lite', xaiApiKey: 'xai-test', xaiModel: 'grok-3-mini' },
     fetchImpl: fakeFetch,
   })
 
   assert.equal(out.provider, 'gemini')
-  assert.match(seenUrl, /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash:generateContent$/)
+  assert.match(seenUrl, /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent$/)
   assert.equal(seenHeaderKey, 'AQ.test-key')
   assert.equal(out.draft.sourceUrl, sampleCandidate.url)
 })
@@ -97,7 +97,7 @@ test('generateDraft falls back seamlessly to xAI Grok when Gemini returns 429', 
   const out = await generateDraft({
     candidates: [sampleCandidate],
     learningContext: 'Keep it natural.',
-    config: { geminiApiKey: 'AQ.test-key', geminiModel: 'gemini-2.5-flash', xaiApiKey: 'xai-test-key', xaiModel: 'grok-3-mini' },
+    config: { geminiApiKey: 'AQ.test-key', geminiModel: 'gemini-3.5-flash-lite', xaiApiKey: 'xai-test-key', xaiModel: 'grok-3-mini' },
     fetchImpl: fakeFetch,
   })
 
@@ -137,7 +137,7 @@ test('rateDraft uses cross-model reviewer (Grok reviews Gemini draft) and falls 
     candidate: sampleCandidate,
     learningContext: '',
     draftProvider: 'gemini',
-    config: { geminiApiKey: 'AQ.key', geminiModel: 'gemini-2.5-flash', xaiApiKey: 'xai-key', xaiModel: 'grok-3-mini' },
+    config: { geminiApiKey: 'AQ.key', geminiModel: 'gemini-3.5-flash-lite', xaiApiKey: 'xai-key', xaiModel: 'grok-3-mini' },
     fetchImpl: fakeFetch,
   })
 
@@ -190,7 +190,7 @@ test('discoverTopicWithGemini extracts only safe public https grounding URLs', a
 
   const stories = await discoverTopicWithGemini({
     learningContext: 'AI, agents, Blender',
-    config: { geminiApiKey: 'AQ.key', geminiModel: 'gemini-2.5-flash' },
+    config: { geminiApiKey: 'AQ.key', geminiModel: 'gemini-3.5-flash-lite' },
     fetchImpl: fakeFetch,
   })
 
