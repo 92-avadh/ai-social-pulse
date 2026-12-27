@@ -1,13 +1,15 @@
 {
-  "lastPostedDate": "2026-12-25",
+  "lastPostedDate": "2026-12-27",
   "lastTokenWarningDate": null,
   "recentSlotHours": [
     9,
-    15
+    15,
+    10
   ],
   "postedUrls": [
     "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
-    "https://stylus.dev/"
+    "https://stylus.dev/",
+    "https://www.blendernation.com/2026/12/27/fdmfier-make-your-blender-models-look-3d-printed/"
   ],
   "posts": [
     {
@@ -28,6 +30,16 @@
       "hookStyle": "sharp-observation",
       "provider": "gemini",
       "score": 6,
+      "engagement": null
+    },
+    {
+      "date": "2026-12-27",
+      "url": "https://www.blendernation.com/2026/12/27/fdmfier-make-your-blender-models-look-3d-printed/",
+      "title": "FDMfier – Make your Blender models look 3D printed",
+      "category": "blender-3d",
+      "hookStyle": "playful-reaction",
+      "provider": "gemini",
+      "score": 8,
       "engagement": null
     }
   ]

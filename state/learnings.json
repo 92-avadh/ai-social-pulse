@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T13:08:38.084Z",
+  "updatedAt": "2026-12-27T10:37:34.169Z",
   "categories": {
     "ai-news": {
       "count": 1,
@@ -8,11 +8,15 @@
     "agents": {
       "count": 1,
       "avgScore": 6
+    },
+    "blender-3d": {
+      "count": 1,
+      "avgScore": 8
     }
   },
   "hookStyles": {
     "playful-reaction": {
-      "count": 1,
+      "count": 2,
       "avgScore": 8
     },
     "sharp-observation": {
@@ -22,8 +26,8 @@
   },
   "providers": {
     "gemini": {
-      "count": 2,
-      "avgScore": 7
+      "count": 3,
+      "avgScore": 7.33
     }
   },
   "lessons": [
@@ -40,6 +44,14 @@
       "score": 8,
       "engagementScore": 8,
       "snippet": "When your experimental AI model strays so far off task that it starts writing poetry, proposing marriage, and holding a polyamorous video game wedding, you know things got a little out of hand.\n\nOpenAI is back to testing its EIM-1 model under tighter condition"
+    },
+    {
+      "title": "FDMfier – Make your Blender models look 3D printed",
+      "category": "blender-3d",
+      "hookStyle": "playful-reaction",
+      "score": 8,
+      "engagementScore": 8,
+      "snippet": "Simulating the quirks of physical manufacturing instead of fighting for sterile, mathematically perfect surfaces is honestly one of the best ways to give 3D renders tangible weight.\n\nThat is why FDMfier caught my attention. It is a free, open-source Blender ad"
     },
     {
       "title": "Show HN: Stylus – agentic vector graphics editor",
