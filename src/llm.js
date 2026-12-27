@@ -2,6 +2,9 @@ import { z } from 'zod'
 import { isSafePublicHttpsUrl } from './feeds.js'
 
 const LLM_TIMEOUT_MS = 45_000
+const DEFAULT_RETRY_BASE_MS = 1_500
+const RETRYABLE_SERVER_STATUSES = new Set([500, 502, 503, 504])
+const MODEL_FALLBACK_STATUSES = new Set([404, 429, 500, 502, 503, 504])
 
 const BANNED_SLOP_PATTERNS = [
   /in today'?s fast-paced world/i,
@@ -143,10 +146,35 @@ async function fetchWithTimeout(url, init, fetchImpl, timeoutMs = LLM_TIMEOUT_MS
   }
 }
 
-export async function callGemini(prompt, config, { useSearchGrounding = false, fetchImpl = fetch, temperature = 0.8 } = {}) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function computeBackoffMs(attempt, baseMs = DEFAULT_RETRY_BASE_MS) {
+  if (baseMs <= 0) return 0
+  const jitter = Math.floor(Math.random() * Math.max(1, Math.round(baseMs * 0.3)))
+  return baseMs * 2 ** attempt + jitter
+}
+
+export async function callGemini(
+  prompt,
+  config,
+  { useSearchGrounding = false, fetchImpl = fetch, temperature = 0.8, maxRetries, retryBaseMs } = {},
+) {
   if (!config.geminiApiKey) throw new Error('GEMINI_API_KEY is not configured')
-  const model = config.geminiModel || 'gemini-3.5-flash-lite'
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+  const primaryModel = config.geminiModel || 'gemini-3.5-flash-lite'
+  const fallbackModels = Array.isArray(config.geminiFallbackModels) ? config.geminiFallbackModels : []
+  const models = [...new Set([primaryModel, ...fallbackModels].map((m) => String(m || '').trim()).filter(Boolean))]
+  const retries = Number.isFinite(maxRetries)
+    ? Math.max(0, maxRetries)
+    : Number.isFinite(config.geminiMaxRetries)
+      ? Math.max(0, config.geminiMaxRetries)
+      : 2
+  const baseDelayMs = Number.isFinite(retryBaseMs)
+    ? Math.max(0, retryBaseMs)
+    : Number.isFinite(config.geminiRetryBaseMs)
+      ? Math.max(0, config.geminiRetryBaseMs)
+      : DEFAULT_RETRY_BASE_MS
 
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -157,33 +185,76 @@ export async function callGemini(prompt, config, { useSearchGrounding = false, f
     ...(useSearchGrounding ? { tools: [{ google_search: {} }] } : {}),
   }
 
-  const res = await fetchWithTimeout(
-    url,
-    {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-goog-api-key': config.geminiApiKey,
-      },
-      body: JSON.stringify(body),
-    },
-    fetchImpl,
-  )
+  const errors = []
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    const err = new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 240)}`)
-    err.status = res.status
-    throw err
+  for (let mIdx = 0; mIdx < models.length; mIdx += 1) {
+    const model = models[mIdx]
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      let res
+      try {
+        res = await fetchWithTimeout(
+          url,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'x-goog-api-key': config.geminiApiKey,
+            },
+            body: JSON.stringify(body),
+          },
+          fetchImpl,
+        )
+      } catch (networkErr) {
+        const msg = `Gemini (${model}) network error: ${networkErr.message}`
+        if (attempt < retries) {
+          const delay = computeBackoffMs(attempt, baseDelayMs)
+          console.warn(`[gemini] ${msg} — retrying in ${delay}ms (${attempt + 1}/${retries})`)
+          if (delay > 0) await sleep(delay)
+          continue
+        }
+        errors.push(msg)
+        break
+      }
+
+      if (res.ok) {
+        const data = await res.json()
+        const text = (data?.candidates?.[0]?.content?.parts || [])
+          .map((p) => p?.text || '')
+          .join('\n')
+          .trim()
+        const groundingChunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []
+        if (mIdx > 0 || attempt > 0) {
+          console.log(`[gemini] Succeeded with model=${model} attempt=${attempt + 1}`)
+        }
+        return { text, groundingChunks, model }
+      }
+
+      const errText = await res.text().catch(() => '')
+      const err = new Error(`Gemini (${model}) HTTP ${res.status}: ${errText.slice(0, 240)}`)
+      err.status = res.status
+
+      if (RETRYABLE_SERVER_STATUSES.has(res.status) && attempt < retries) {
+        const delay = computeBackoffMs(attempt, baseDelayMs)
+        console.warn(`[gemini] ${model} HTTP ${res.status} — retrying in ${delay}ms (${attempt + 1}/${retries})`)
+        if (delay > 0) await sleep(delay)
+        continue
+      }
+
+      errors.push(err.message)
+      if (!MODEL_FALLBACK_STATUSES.has(res.status)) {
+        throw err
+      }
+      if (mIdx < models.length - 1) {
+        console.warn(`[gemini] ${model} HTTP ${res.status} — falling back to ${models[mIdx + 1]}`)
+      }
+      break
+    }
   }
 
-  const data = await res.json()
-  const text = (data?.candidates?.[0]?.content?.parts || [])
-    .map((p) => p?.text || '')
-    .join('\n')
-    .trim()
-  const groundingChunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []
-  return { text, groundingChunks }
+  const finalErr = new Error(errors.join(' -> '))
+  throw finalErr
 }
 
 export async function callGrok(prompt, config, { fetchImpl = fetch, temperature = 0.8 } = {}) {

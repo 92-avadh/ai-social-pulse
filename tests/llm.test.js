@@ -194,3 +194,108 @@ test('discoverTopicWithGemini extracts only safe public https grounding URLs', a
   assert.equal(stories.length, 1)
   assert.equal(stories[0].url, 'https://www.blendernation.com/2026/12/ai-addon/')
 })
+
+test('generateDraft retries Gemini 503 with backoff and succeeds without failing', async () => {
+  let attempts = 0
+  const fakeFetch = async () => {
+    attempts += 1
+    if (attempts <= 2) {
+      return new Response(
+        JSON.stringify({ error: { code: 503, message: 'High demand', status: 'UNAVAILABLE' } }),
+        { status: 503 },
+      )
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(goodDraft) }] } }],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }
+
+  const out = await generateDraft({
+    candidates: [sampleCandidate],
+    config: {
+      geminiApiKey: 'AQ.test-key',
+      geminiModel: 'gemini-3.5-flash-lite',
+      geminiFallbackModels: ['gemini-3.8-flash'],
+      geminiMaxRetries: 2,
+      geminiRetryBaseMs: 0,
+    },
+    fetchImpl: fakeFetch,
+  })
+
+  assert.equal(out.provider, 'gemini')
+  assert.equal(attempts, 3)
+  assert.equal(out.draft.sourceUrl, sampleCandidate.url)
+})
+
+test('generateDraft falls back to secondary Gemini model when primary stays 503', async () => {
+  const seenUrls = []
+  const fakeFetch = async (url) => {
+    seenUrls.push(url)
+    if (url.includes('gemini-3.5-flash-lite')) {
+      return new Response(
+        JSON.stringify({ error: { code: 503, message: 'High demand', status: 'UNAVAILABLE' } }),
+        { status: 503 },
+      )
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(goodDraft) }] } }],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }
+
+  const out = await generateDraft({
+    candidates: [sampleCandidate],
+    config: {
+      geminiApiKey: 'AQ.test-key',
+      geminiModel: 'gemini-3.5-flash-lite',
+      geminiFallbackModels: ['gemini-3.8-flash'],
+      geminiMaxRetries: 1,
+      geminiRetryBaseMs: 0,
+    },
+    fetchImpl: fakeFetch,
+  })
+
+  assert.equal(out.provider, 'gemini')
+  assert.equal(seenUrls.length, 3) // 2 tries on primary + 1 try on fallback
+  assert.match(seenUrls[0], /gemini-3\.5-flash-lite/)
+  assert.match(seenUrls[1], /gemini-3\.5-flash-lite/)
+  assert.match(seenUrls[2], /gemini-3\.8-flash/)
+})
+
+test('generateDraft switches immediately to fallback Gemini model on 429 without retrying same model', async () => {
+  const seenUrls = []
+  const fakeFetch = async (url) => {
+    seenUrls.push(url)
+    if (url.includes('gemini-3.5-flash-lite')) {
+      return new Response(JSON.stringify({ error: { message: 'Quota exceeded' } }), { status: 429 })
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(goodDraft) }] } }],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }
+
+  const out = await generateDraft({
+    candidates: [sampleCandidate],
+    config: {
+      geminiApiKey: 'AQ.test-key',
+      geminiModel: 'gemini-3.5-flash-lite',
+      geminiFallbackModels: ['gemini-3.8-flash'],
+      geminiMaxRetries: 2,
+      geminiRetryBaseMs: 0,
+    },
+    fetchImpl: fakeFetch,
+  })
+
+  assert.equal(out.provider, 'gemini')
+  assert.equal(seenUrls.length, 2)
+  assert.match(seenUrls[0], /gemini-3\.5-flash-lite/)
+  assert.match(seenUrls[1], /gemini-3\.8-flash/)
+})

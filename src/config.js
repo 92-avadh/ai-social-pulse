@@ -11,6 +11,14 @@ function parseNumber(value, fallback, min = -Infinity, max = Infinity) {
   return Math.min(max, Math.max(min, num))
 }
 
+function parseList(value, fallback = []) {
+  if (value === undefined || value === null) return fallback
+  return String(value)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
 export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
   const cliDryRun = argv.includes('--dry-run')
   const cliForce = argv.includes('--force')
@@ -18,6 +26,8 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
   return {
     geminiApiKey: (env.GEMINI_API_KEY || '').trim(),
     geminiModel: (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
+    geminiFallbackModels: parseList(env.GEMINI_FALLBACK_MODELS, ['gemini-3.8-flash']),
+    geminiMaxRetries: parseNumber(env.GEMINI_MAX_RETRIES, 2, 0, 5),
     xaiApiKey: (env.XAI_API_KEY || '').trim(),
     xaiModel: (env.XAI_MODEL || 'grok-3-mini').trim(),
     linkedinAccessToken: (env.LINKEDIN_ACCESS_TOKEN || '').trim(),
