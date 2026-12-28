@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T10:37:34.169Z",
+  "updatedAt": "2026-12-28T12:06:34.337Z",
   "categories": {
     "ai-news": {
       "count": 1,
@@ -10,7 +10,7 @@
       "avgScore": 6
     },
     "blender-3d": {
-      "count": 1,
+      "count": 2,
       "avgScore": 8
     }
   },
@@ -20,14 +20,14 @@
       "avgScore": 8
     },
     "sharp-observation": {
-      "count": 1,
-      "avgScore": 6
+      "count": 2,
+      "avgScore": 7
     }
   },
   "providers": {
     "gemini": {
-      "count": 3,
-      "avgScore": 7.33
+      "count": 4,
+      "avgScore": 7.5
     }
   },
   "lessons": [
@@ -54,6 +54,14 @@
       "score": 8,
       "engagementScore": 8,
       "snippet": "Simulating the quirks of physical manufacturing instead of fighting for sterile, mathematically perfect surfaces is honestly one of the best ways to give 3D renders tangible weight.\n\nThat is why FDMfier caught my attention. It is a free, open-source Blender ad"
+    },
+    {
+      "title": "The 1 Idea That Makes Blender Simulation Zones Click",
+      "category": "blender-3d",
+      "hookStyle": "sharp-observation",
+      "score": 8,
+      "engagementScore": 8,
+      "snippet": "If you have ever tried setting up loops in Blender geometry nodes only to end up staring at a tangled node tree that refuses to cooperate, you are definitely not alone. Simulation zones look tricky at first because they ask your brain to think about time movin"
     },
     {
       "title": "Show HN: Stylus – agentic vector graphics editor",
