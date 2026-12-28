@@ -363,7 +363,7 @@ HARD RULES:
 3. Sound like a real enthusiastic human typing a thoughtful mini-blog — varied sentence rhythm, honest curiosity, concrete observation.
 4. ZERO self-promo or biography: DO NOT mention what the author built, graduated from, studies, university admission, or future plans.
 5. NO AI slop clichés ("game-changer", "revolutionizing", "in today's fast-paced world", "let's dive in", "delve", "thrilled to announce").
-6. LinkedIn post: 110-220 words, short airy paragraphs, max 2 subtle hashtags (or 0), max 2 subtle emojis (or 0), include the source URL naturally on the last line or as context, end with 1 easy-to-answer curiosity question.
+6. LinkedIn post: aim for about 250 words (220-280 words, medium length — not too short and not stretched long). Write 2-3 clear, well-explained paragraphs that unpack the best idea from the story in helpful detail without boring the reader. Use the simplest, everyday English words so any normal reader can understand every sentence on the first read — avoid hard vocabulary, fancy words, and heavy jargon (if a tech term from the story is needed, explain it in plain simple words right away). Keep sentences short and clear, max 2 subtle hashtags (or 0), max 2 subtle emojis (or 0), include the source URL naturally on the last line or as context, and end with 1 simple, easy-to-answer curiosity question.
 
 ${learningContext}
 ${feedbackBlock}
@@ -433,10 +433,10 @@ ${draft.linkedinPost}
 ${learningContext ? `VOICE GUIDELINES:\n${learningContext.slice(0, 800)}\n` : ''}
 Score 0-10 strictly on:
 - hook (does line 1 make someone pause and read?)
-- humanVoice (sounds like a real curious person, zero corporate/AI slop?)
+- humanVoice (sounds like a real curious person using the simplest everyday English? Zero hard/fancy words, heavy jargon, or corporate/AI slop?)
 - curiosity (ends with an authentic question worth replying to?)
 - grounding (every factual claim supported by SOURCE FACTS above?)
-- originality (fresh angle, not bland headline summary?)
+- originality (fresh angle that explains the best idea clearly in 2-3 medium paragraphs around ~250 words — detailed enough to be helpful, not too short or dragged out?)
 - zeroSelfPromo (zero mention of degrees, jobs, university, "what I built/will do"?)
 
 Return STRICT JSON only:

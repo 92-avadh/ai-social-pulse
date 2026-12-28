@@ -299,3 +299,30 @@ test('generateDraft switches immediately to fallback Gemini model on 429 without
   assert.match(seenUrls[0], /gemini-3\.5-flash-lite/)
   assert.match(seenUrls[1], /gemini-3\.8-flash/)
 })
+
+test('generateDraft prompt instructs ~250 words, 2-3 paragraphs, and simplest English', async () => {
+  let capturedPrompt = ''
+  const fakeFetch = async (_url, init) => {
+    const body = JSON.parse(init.body)
+    capturedPrompt = body.contents[0].parts[0].text
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(goodDraft) }] } }],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }
+
+  await generateDraft({
+    candidates: [sampleCandidate],
+    config: {
+      geminiApiKey: 'AQ.test-key',
+      geminiModel: 'gemini-3.5-flash-lite',
+    },
+    fetchImpl: fakeFetch,
+  })
+
+  assert.match(capturedPrompt, /250 words/i)
+  assert.match(capturedPrompt, /2-3 clear/i)
+  assert.match(capturedPrompt, /simplest, everyday English/i)
+})
