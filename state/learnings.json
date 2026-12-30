@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28T12:06:34.337Z",
+  "updatedAt": "2026-12-30T11:04:54.669Z",
   "categories": {
     "ai-news": {
-      "count": 1,
+      "count": 2,
       "avgScore": 8
     },
     "agents": {
@@ -20,14 +20,14 @@
       "avgScore": 8
     },
     "sharp-observation": {
-      "count": 2,
-      "avgScore": 7
+      "count": 3,
+      "avgScore": 7.33
     }
   },
   "providers": {
     "gemini": {
-      "count": 4,
-      "avgScore": 7.5
+      "count": 5,
+      "avgScore": 7.6
     }
   },
   "lessons": [
@@ -62,6 +62,14 @@
       "score": 8,
       "engagementScore": 8,
       "snippet": "If you have ever tried setting up loops in Blender geometry nodes only to end up staring at a tangled node tree that refuses to cooperate, you are definitely not alone. Simulation zones look tricky at first because they ask your brain to think about time movin"
+    },
+    {
+      "title": "Anthropic removes Claude feature that silently scanned your devices",
+      "category": "ai-news",
+      "hookStyle": "sharp-observation",
+      "score": 8,
+      "engagementScore": 8,
+      "snippet": "Finding out an AI assistant app you installed on your computer is quietly scanning your local system files behind your back is a quick way to lose trust. Privacy matters just as much as how fast or smart a model is.\n\nThat is why the recent news about Anthropic"
     },
     {
       "title": "Show HN: Stylus – agentic vector graphics editor",
