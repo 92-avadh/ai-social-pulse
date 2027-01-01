@@ -1,19 +1,21 @@
 {
-  "lastPostedDate": "2026-12-30",
+  "lastPostedDate": "2027-01-01",
   "lastTokenWarningDate": null,
   "recentSlotHours": [
     9,
     15,
     10,
     16,
-    15
+    15,
+    13
   ],
   "postedUrls": [
     "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
     "https://stylus.dev/",
     "https://www.blendernation.com/2026/12/27/fdmfier-make-your-blender-models-look-3d-printed/",
     "https://www.blendernation.com/2026/12/28/the-1-idea-that-makes-blender-simulation-zones-click/",
-    "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+    "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+    "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html"
   ],
   "posts": [
     {
@@ -62,6 +64,16 @@
       "title": "Anthropic removes Claude feature that silently scanned your devices",
       "category": "ai-news",
       "hookStyle": "sharp-observation",
+      "provider": "gemini",
+      "score": 8,
+      "engagement": null
+    },
+    {
+      "date": "2027-01-01",
+      "url": "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+      "title": "ProjectDiscovery’s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates",
+      "category": "cybersecurity",
+      "hookStyle": "playful-reaction",
       "provider": "gemini",
       "score": 8,
       "engagement": null
