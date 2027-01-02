@@ -38,7 +38,7 @@ export function loadConfig(env = process.env, argv = process.argv.slice(2)) {
     githubRepo: (env.GITHUB_REPOSITORY || '').trim(),
     timezone: (env.TIMEZONE || 'Asia/Kolkata').trim(),
     windowStartHour: parseNumber(env.WINDOW_START_HOUR, 9, 0, 23),
-    windowEndHour: parseNumber(env.WINDOW_END_HOUR, 20, 0, 23),
+    windowEndHour: parseNumber(env.WINDOW_END_HOUR, 15, 0, 23),
     scheduleSalt: (env.SCHEDULE_SALT || 'ai-social-pulse-default').trim(),
     maxFeedAgeHours: parseNumber(env.MAX_FEED_AGE_HOURS, 48, 6, 168),
     minStoryScore: parseNumber(env.MIN_STORY_SCORE, 5.5, 0, 10),

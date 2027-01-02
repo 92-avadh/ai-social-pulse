@@ -16,6 +16,40 @@ test('defaultLinkedInApiVersion returns active previous month YYYYMM and handles
   assert.equal(defaultLinkedInApiVersion(new Date('2027-01-05T00:00:00Z')), '202612')
 })
 
+test('postToLinkedIn falls back to previous API version on HTTP 426 NONEXISTENT_VERSION', async () => {
+  const seenVersions = []
+  const fakeFetch = async (url, init) => {
+    const version = init.headers['LinkedIn-Version']
+    seenVersions.push(version)
+    if (version === '202612') {
+      return new Response(
+        JSON.stringify({
+          status: 426,
+          code: 'NONEXISTENT_VERSION',
+          message: 'Requested version 20261201 is not active',
+        }),
+        { status: 426 },
+      )
+    }
+    return new Response('', {
+      status: 201,
+      headers: { 'x-restli-id': 'urn:li:share:426fallback' },
+    })
+  }
+
+  const res = await postToLinkedIn({
+    text: 'Version fallback test',
+    accessToken: 'tok-abc',
+    personUrn: 'urn:li:person:XYZ',
+    apiVersion: '202612',
+    fetchImpl: fakeFetch,
+  })
+
+  assert.deepEqual(seenVersions, ['202612', '202611'])
+  assert.equal(res.postUrn, 'urn:li:share:426fallback')
+  assert.equal(res.apiVersion, '202611')
+})
+
 test('postToLinkedIn sends REST posts payload with required LinkedIn headers', async () => {
   let captured = null
   const fakeFetch = async (url, init) => {

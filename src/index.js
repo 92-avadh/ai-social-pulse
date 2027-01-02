@@ -234,27 +234,33 @@ async function main() {
   await fs.writeFile(draftPath, markdown, 'utf8')
   console.log(`[drafts] Saved ${draftPath}`)
 
-  // Step 7: Update learning memory on real non-dry runs
+  // Step 7: Update learning memory ONLY after LinkedIn actually published,
+  // and fail the workflow run if a live LinkedIn publish did not succeed so GitHub shows it and retries next tick.
   if (!config.dryRun) {
-    const updated = recordPublishedPost(
-      history,
-      learnings,
-      {
-        date: gate.dateKey,
-        slotHour: gate.slot.hour,
-        url: best.draft.sourceUrl,
-        title: best.candidate.title,
-        category: best.draft.category,
-        hookStyle: best.draft.hookStyle,
-        provider: best.provider,
-        score: best.rating.totalScore,
-        linkedinPost: best.draft.linkedinPost,
-      },
-      now,
-    )
-    await saveJsonState(HISTORY_PATH, updated.history)
-    await saveJsonState(LEARNINGS_PATH, updated.learnings)
-    console.log('[learning] Updated state/history.json and state/learnings.json')
+    if (linkedinStatus === 'published') {
+      const updated = recordPublishedPost(
+        history,
+        learnings,
+        {
+          date: gate.dateKey,
+          slotHour: gate.slot.hour,
+          url: best.draft.sourceUrl,
+          title: best.candidate.title,
+          category: best.draft.category,
+          hookStyle: best.draft.hookStyle,
+          provider: best.provider,
+          score: best.rating.totalScore,
+          linkedinPost: best.draft.linkedinPost,
+        },
+        now,
+      )
+      await saveJsonState(HISTORY_PATH, updated.history)
+      await saveJsonState(LEARNINGS_PATH, updated.learnings)
+      console.log('[learning] Updated state/history.json and state/learnings.json')
+    } else {
+      console.error(`[fatal] Live LinkedIn post did not publish (${linkedinStatus}). Leaving history untouched for retry.`)
+      process.exitCode = 1
+    }
   }
 }
 

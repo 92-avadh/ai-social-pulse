@@ -58,13 +58,14 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           TIMEZONE: 'Asia/Kolkata'
           WINDOW_START_HOUR: '9'
-          WINDOW_END_HOUR: '20'
+          WINDOW_END_HOUR: '15'
           SCHEDULE_SALT: ${{ secrets.SCHEDULE_SALT }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
           FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.force_post || false }}
         run: npm start
 
       - name: Commit updated state and drafts
+        if: ${{ !cancelled() }}
         run: |
           if git diff --quiet -- state/ drafts/ && [ -z "$(git ls-files --others --exclude-standard -- drafts/)" ]; then
             echo "No state or draft changes to commit."
@@ -74,4 +75,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/ drafts/
           git commit -m "chore: save daily pulse state and drafts"
+          git pull --rebase origin main
           git push
