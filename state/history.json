@@ -1,5 +1,5 @@
 {
-  "lastPostedDate": "2027-01-01",
+  "lastPostedDate": "2027-01-02",
   "lastTokenWarningDate": null,
   "recentSlotHours": [
     9,
@@ -7,7 +7,8 @@
     10,
     16,
     15,
-    13
+    13,
+    12
   ],
   "postedUrls": [
     "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
@@ -15,7 +16,8 @@
     "https://www.blendernation.com/2026/12/27/fdmfier-make-your-blender-models-look-3d-printed/",
     "https://www.blendernation.com/2026/12/28/the-1-idea-that-makes-blender-simulation-zones-click/",
     "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
-    "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html"
+    "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+    "https://www.blendernation.com/2027/01/01/led-sign-lightbox-maker-type-a-word-or-load-an-svg-in-blender-and-get-printable-led-channel-letters-with-the-strip-and-power-plan/"
   ],
   "posts": [
     {
@@ -76,6 +78,16 @@
       "hookStyle": "playful-reaction",
       "provider": "gemini",
       "score": 8,
+      "engagement": null
+    },
+    {
+      "date": "2027-01-02",
+      "url": "https://www.blendernation.com/2027/01/01/led-sign-lightbox-maker-type-a-word-or-load-an-svg-in-blender-and-get-printable-led-channel-letters-with-the-strip-and-power-plan/",
+      "title": "LED Sign & Lightbox Maker: type a word or load an SVG in Blender and get printable LED channel letters with the strip and power plan",
+      "category": "blender-3d",
+      "hookStyle": "playful-reaction",
+      "provider": "gemini",
+      "score": 9,
       "engagement": null
     }
   ]
